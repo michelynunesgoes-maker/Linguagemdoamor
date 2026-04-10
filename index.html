@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Linguagens do Amor</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #0d0d0d;
+            --bg-card: #161616;
+            --bg-button: #222222;
+            --bg-button-hover: #2e2e2e;
+            --text-main: #f5f6fa;
+            --text-muted: #8b8b8b;
+            --accent-color: #e07a5f; /* Um tom de laranja/coral sofisticado */
+            --accent-glow: rgba(224, 122, 95, 0.2);
+            --border-color: #2a2a2a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Cabeçalho do Site */
+        .site-header {
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+
+        .pill-badge {
+            display: inline-block;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin: 0 0 15px 0;
+            line-height: 1.2;
+            font-weight: 600;
+        }
+
+        .main-title span {
+            color: var(--accent-color);
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin: 0;
+            font-weight: 300;
+        }
+
+        /* Cartão do Quiz */
+        #quiz-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 550px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+
+        /* Topo do Cartão (Voltar e Contador) */
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .btn-back {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .btn-back:hover {
+            color: var(--text-main);
+        }
+
+        .btn-back.hidden {
+            visibility: hidden;
+        }
+
+        .question-label {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: block;
+        }
+
+        #question-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            margin-bottom: 30px;
+            line-height: 1.3;
+        }
+
+        /* Botões de Opções */
+        .option-btn {
+            background-color: var(--bg-button);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 15px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background-color: var(--bg-button-hover);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .option-icon {
+            width: 32px;
+            height: 32px;
+            background-color: #2a1f1a;
+            color: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        /* Área de Resultados */
+        #result-area {
+            display: none;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        #result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        #result-desc {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .result-details {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .detail-box {
+            background-color: var(--bg-button);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: left;
+        }
+
+        .detail-box h3 {
+            margin-top: 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .detail-box.love h3 { color: #2ecc71; }
+        .detail-box.hate h3 { color: #e74c3c; }
+
+        .detail-box p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .btn-restart {
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-restart:hover {
+            background-color: #f48b6f;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* Responsividade para celular */
+        @media (max-width: 600px) {
+            .main-title { font-size: 32px; }
+            #question-text { font-size: 22px; }
+            #quiz-container { padding: 25px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="site-header">
+        <div class="pill-badge">Psicologia dos Relacionamentos</div>
+        <h1 class="main-title">Qual é a sua <span>linguagem do amor</span>?</h1>
+        <p class="subtitle">10 perguntas para descobrir como você prefere dar e receber afeto.</p>
+    </div>
+
+    <div id="quiz-container">
+        
+        <div id="quiz-area">
+            <div class="card-top">
+                <button class="btn-back" id="btn-back" onclick="goBack()">← Voltar</button>
+                <span id="progress-text">1 / 10</span>
+            </div>
+
+            <span class="question-label" id="question-label">Pergunta 1</span>
+            <div id="question-text">Carregando pergunta...</div>
+            
+            <div id="options-area">
+                </div>
+        </div>
+
+        <div id="result-area">
+            <div class="result-icon">❤️</div>
+            <h2 id="result-title">Sua Linguagem</h2>
+            <p id="result-desc">Descrição aqui...</p>
+            
+            <div class="result-details">
+                <div class="detail-box love">
+                    <h3>✅ Como amar você:</h3>
+                    <p id="result-love">...</p>
+                </div>
+                <div class="detail-box hate">
+                    <h3>⚠️ O que te magoa:</h3>
+                    <p id="result-hate">...</p>
+                </div>
+            </div>
+
+            <button class="btn-restart" onclick="restartQuiz()">Fazer o teste novamente</button>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Eu me sinto mais amado(a) quando a pessoa que eu amo...",
+                options: [
+                    { label: "P", text: "Me elogia e diz o quanto eu sou importante para ela.", type: "palavras" },
+                    { label: "T", text: "Desliga o celular e presta atenção só em mim.", type: "tempo" },
+                    { label: "R", text: "Me traz uma lembrancinha surpresa no meio da semana.", type: "presentes" },
+                    { label: "S", text: "Me ajuda com uma tarefa chata que eu estava adiando.", type: "servicos" },
+                    { label: "F", text: "Me abraça forte ou faz carinho no meu cabelo.", type: "fisico" }
+                ]
+            },
+            {
+                text: "Em um dia ruim, o que mais me conforta é...",
+                options: [
+                    { label: "T", text: "Ter a companhia de alguém, mesmo em silêncio.", type: "tempo" },
+                    { label: "P", text: "Ouvir palavras de incentivo ('vai dar tudo certo').", type: "palavras" },
+                    { label: "F", text: "Receber um abraço bem demorado.", type: "fisico" },
+                    { label: "S", text: "Quando alguém faz o jantar para eu não ter que cozinhar.", type: "servicos" },
+                    { label: "R", text: "Receber meu doce favorito de surpresa.", type: "presentes" }
+                ]
+            },
+            {
+                text: "Para mim, a melhor demonstração de amor no dia a dia é...",
+                options: [
+                    { label: "S", text: "Dividir as responsabilidades da casa sem eu precisar pedir.", type: "servicos" },
+                    { label: "R", text: "Receber pequenos presentes que mostram que pensaram em mim.", type: "presentes" },
+                    { label: "F", text: "Andar de mãos dadas ou receber beijos espontâneos.", type: "fisico" },
+                    { label: "T", text: "Termos um momento só nosso para conversar sobre o dia.", type: "tempo" },
+                    { label: "P", text: "Receber mensagens fofas ou bilhetinhos durante o dia.", type: "palavras" }
+                ]
+            },
+            {
+                text: "O que te deixaria mais magoado(a) em um relacionamento?",
+                options: [
+                    { label: "P", text: "Críticas duras ou palavras agressivas.", type: "palavras" },
+                    { label: "F", text: "Frieza e falta de contato físico.", type: "fisico" },
+                    { label: "T", text: "A pessoa não ter tempo para mim ou me ignorar.", type: "tempo" },
+                    { label: "S", text: "Prometerem que vão me ajudar com algo e não cumprirem.", type: "servicos" },
+                    { label: "R", text: "Esquecerem uma data importante (aniversário, bodas).", type: "presentes" }
+                ]
+            },
+            {
+                text: "Quando quero mostrar que gosto de alguém, eu costumo...",
+                options: [
+                    { label: "R", text: "Comprar algo especial que a pessoa queria muito.", type: "presentes" },
+                    { label: "S", text: "Fazer favores ou resolver um problema para a pessoa.", type: "servicos" },
+                    { label: "P", text: "Dizer expressamente o quanto ela é incrível.", type: "palavras" },
+                    { label: "F", text: "Abraçar, beijar e ficar grudado(a).", type: "fisico" },
+                    { label: "T", text: "Convidar a pessoa para sair e passar um tempo juntos.", type: "tempo" }
+                ]
+            },
+            {
+                text: "Um encontro perfeito para mim seria...",
+                options: [
+                    { label: "T", text: "Uma viagem ou passeio onde possamos conversar por horas.", type: "tempo" },
+                    { label: "F", text: "Assistir a um filme no sofá, bem abraçadinhos.", type: "fisico" },
+                    { label: "P", text: "Um jantar onde possamos declarar nossos sentimentos.", type: "palavras" },
+                    { label: "S", text: "Quando a pessoa planeja todo o encontro e eu não preciso me preocupar com nada.", type: "servicos" },
+                    { label: "R", text: "Ir a um lugar chique e trocar presentes significativos.", type: "presentes" }
+                ]
+            },
+            {
+                text: "Eu me sinto valorizado(a) quando...",
+                options: [
+                    { label: "S", text: "Alguém alivia minha carga de trabalho.", type: "servicos" },
+                    { label: "P", text: "Reconhecem meu esforço e me elogiam em público ou no privado.", type: "palavras" },
+                    { label: "R", text: "Me dão algo que eu comentei que gostava meses atrás.", type: "presentes" },
+                    { label: "F", text: "Recebo massagens ou carinho quando estou cansado(a).", type: "fisico" },
+                    { label: "T", text: "A pessoa me olha nos olhos enquanto eu falo.", type: "tempo" }
+                ]
+            },
+            {
+                text: "O que é indispensável no amor para você?",
+                options: [
+                    { label: "F", text: "Química e muita proximidade física.", type: "fisico" },
+                    { label: "T", text: "Companheirismo e presença real.", type: "tempo" },
+                    { label: "S", text: "Parceria prática na vida e nos problemas.", type: "servicos" },
+                    { label: "P", text: "Comunicação clara e validação constante.", type: "palavras" },
+                    { label: "R", text: "Generosidade e pequenos mimos.", type: "presentes" }
+                ]
+            },
+            {
+                text: "Qual destas frases te deixa mais feliz?",
+                options: [
+                    { label: "P", text: "'Eu te amo e tenho muito orgulho de você.'", type: "palavras" },
+                    { label: "S", text: "'Deixa que eu resolvo isso para você.'", type: "servicos" },
+                    { label: "T", text: "'Reservei o dia de hoje só para ficarmos juntos.'", type: "tempo" },
+                    { label: "R", text: "'Vi isso aqui, lembrei de você e comprei.'", type: "presentes" },
+                    { label: "F", text: "(Um abraço apertado sem dizer nenhuma palavra)", type: "fisico" }
+                ]
+            },
+            {
+                text: "Para concluir: o amor para você é principalmente...",
+                options: [
+                    { label: "T", text: "Atenção focada.", type: "tempo" },
+                    { label: "F", text: "Toque e intimidade.", type: "fisico" },
+                    { label: "P", text: "Expressão verbal.", type: "palavras" },
+                    { label: "S", text: "Ações e cuidado.", type: "servicos" },
+                    { label: "R", text: "Símbolos e recordações.", type: "presentes" }
+                ]
+            }
+        ];
+
+        const resultsData = {
+            palavras: {
+                title: "Palavras de Afirmação",
+                desc: "Para você, o amor é falado. As palavras têm um peso imenso no seu coração. Elogios sinceros, incentivos, bilhetinhos e ouvir um 'eu te amo' são o que realmente abastecem o seu tanque de amor.",
+                love: "Fazer elogios frequentes e sinceros, reconhecer seus esforços verbalmente e enviar mensagens carinhosas ao longo do dia.",
+                hate: "Críticas destrutivas, xingamentos ou o silêncio punitivo. Uma palavra dura pode te machucar por muito tempo."
+            },
+            tempo: {
+                title: "Tempo de Qualidade",
+                desc: "Seu maior desejo é ter a atenção total e indivisa de quem você ama. Para você, estar junto não é apenas dividir o mesmo ambiente, é desligar a TV, guardar o celular e realmente conectar-se através de conversas e atividades.",
+                love: "Ter momentos ininterruptos juntos, passeios a dois e conversas profundas com muito contato visual.",
+                hate: "Quando a pessoa mexe no celular enquanto você fala, cancela planos com frequência ou não escuta o que você diz."
+            },
+            presentes: {
+                title: "Receber Presentes",
+                desc: "Não se trata de materialismo, mas do simbolismo! Para você, um presente é a prova visual de que a pessoa pensou em você quando vocês não estavam juntos. O que vale é o carinho e o esforço por trás da lembrança.",
+                love: "Surpresas fora de hora, lembrancinhas significativas (mesmo que baratas) e lembrar de datas especiais com entusiasmo.",
+                hate: "Esquecer datas importantes, presentes dados de qualquer jeito só por obrigação ou o sentimento de não ser lembrado(a)."
+            },
+            servicos: {
+                title: "Atos de Serviço",
+                desc: "Para você, ações falam muito mais que palavras! O famoso 'deixa que eu faço isso para você' soa como poesia. Você se sente amado(a) quando seu parceiro(a) te ajuda a aliviar as responsabilidades do dia a dia.",
+                love: "Ajudar nas tarefas domésticas, resolver um problema prático para você, ou preparar uma refeição após um longo dia.",
+                hate: "Quebra de promessas, preguiça, ou criar mais trabalho para você ao invés de ajudar a dividir o fardo."
+            },
+            fisico: {
+                title: "Toque Físico",
+                desc: "O contato físico é a sua conexão mais direta. Você não precisa de muitas palavras ou presentes; um abraço forte, andar de mãos dadas e o carinho constante transmitem toda a segurança que você precisa.",
+                love: "Abraços frequentes, beijos espontâneos, cafuné, sentar pertinho no sofá e andar de mãos dadas.",
+                hate: "Frieza física, ser rejeitado(a) ao tentar um abraço, ou a pessoa evitar sentar perto de você."
+            }
+        };
+
+        let currentQuestionIndex = 0;
+        let history = []; // Para o botão voltar
+
+        const questionTextEl = document.getElementById("question-text");
+        const optionsAreaEl = document.getElementById("options-area");
+        const progressTextEl = document.getElementById("progress-text");
+        const questionLabelEl = document.getElementById("question-label");
+        const btnBackEl = document.getElementById("btn-back");
+        const quizAreaEl = document.getElementById("quiz-area");
+        const resultAreaEl = document.getElementById("result-area");
+
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Atualiza textos
+            progressTextEl.innerText = `${currentQuestionIndex + 1} / ${questions.length}`;
+            questionLabelEl.innerText = `Pergunta ${currentQuestionIndex + 1}`;
+            questionTextEl.innerText = currentQ.text;
+            
+            // Mostra ou esconde o botão de voltar
+            if (currentQuestionIndex === 0) {
+                btnBackEl.classList.add("hidden");
+            } else {
+                btnBackEl.classList.remove("hidden");
+            }
+
+            // Limpa as opções e cria novas
+            optionsAreaEl.innerHTML = "";
+            currentQ.options.forEach(option => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                
+                // Estrutura do botão com a letrinha
+                btn.innerHTML = `
+                    <div class="option-icon">${option.label}</div>
+                    <span>${option.text}</span>
+                `;
+                
+                btn.onclick = () => selectOption(option.type);
+                optionsAreaEl.appendChild(btn);
+            });
+        }
+
+        function selectOption(type) {
+            history.push(type); // Salva a resposta no histórico
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function goBack() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                history.pop(); // Remove a última resposta
+                loadQuestion();
+            }
+        }
+
+        function showResult() {
+            quizAreaEl.style.display = "none";
+            resultAreaEl.style.display = "block";
+
+            // Conta os votos
+            const counts = { palavras: 0, tempo: 0, presentes: 0, servicos: 0, fisico: 0 };
+            history.forEach(type => {
+                counts[type]++;
+            });
+
+            // Acha o maior
+            let maxCount = 0;
+            let finalType = "";
+            for (const type in counts) {
+                if (counts[type] > maxCount) {
+                    maxCount = counts[type];
+                    finalType = type;
+                }
+            }
+
+            const data = resultsData[finalType];
+
+            // Preenche os dados
+            document.getElementById("result-title").innerText = data.title;
+            document.getElementById("result-desc").innerText = data.desc;
+            document.getElementById("result-love").innerText = data.love;
+            document.getElementById("result-hate").innerText = data.hate;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            history = [];
+            resultAreaEl.style.display = "none";
+            quizAreaEl.style.display = "block";
+            loadQuestion();
+        }
+
+        // Inicia o Quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
